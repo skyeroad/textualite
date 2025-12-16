@@ -31,6 +31,10 @@ textualite tests/fixtures/sample.db
 ### Development and Testing
 
 ```bash
+# Create and activate virtual environment (recommended)
+python3 -m venv venv
+source venv/bin/activate
+
 # Install in development mode
 pip install -e .
 
@@ -38,7 +42,8 @@ pip install -e .
 pip install -e ".[dev]"
 
 # Install optional SQL syntax highlighting dependencies
-pip install -e ".[syntax]"
+# Note: Use textual[syntax] instead of old tree-sitter-languages
+pip install 'textual[syntax]'
 
 # Run tests
 pytest
@@ -46,6 +51,11 @@ pytest
 # Run with Textual dev tools (live reloading)
 textual run --dev src/textualite/__main__.py
 ```
+
+**Important Notes:**
+- The project now uses a virtual environment (`venv/`) which is automatically activated by `run.sh`
+- SQL syntax highlighting requires `textual[syntax]` which includes tree-sitter-sql and other language parsers
+- On macOS, you need to enable "Use Option as Meta key" in Terminal preferences for Alt+letter shortcuts to work
 
 ## Architecture Overview
 
@@ -61,14 +71,21 @@ Textualite follows a layered architecture with clear separation of concerns:
 
 **Screen Layer** (`screens/`)
 - `MainScreen`: Primary 3-panel layout (sidebar + query editor + results)
+  - Implements panel navigation with Tab/Shift+Tab cycling and Alt+1/2/3 direct jumping
+  - Uses `priority=True` bindings to intercept Tab before Textual's default handler
+  - Tracks active panel via `current_panel_index` reactive property
 - `TableScreen`: Full-table data viewing with pagination
 - `SchemaScreen`: Database schema visualization
 - Screens coordinate between widgets and handle message passing
 
 **Widget Layer** (`widgets/`)
 - `TableListWidget`: Sidebar showing all tables with metadata
-- `QueryEditorWidget`: SQL editor with syntax highlighting (if tree-sitter installed)
+  - Implements `focus_panel()` to focus the Tree widget for keyboard navigation
+- `QueryEditorWidget`: SQL editor with syntax highlighting (requires `textual[syntax]`)
+  - Uses `TextArea.code_editor(language="sql")` for syntax highlighting
+  - Falls back to plain text if syntax dependencies not installed
 - `ResultsViewWidget`: Paginated results display with navigation controls
+  - Implements `focus_panel()` to focus the DataTable for keyboard navigation
 - `SchemaViewer`: Shows table structure, foreign keys, indexes
 - `FilePickerDialog`: Database file selection
 - Widgets emit custom messages for inter-component communication
@@ -83,6 +100,13 @@ Textualite follows a layered architecture with clear separation of concerns:
 - `TableInfo`, `ColumnInfo`, `ForeignKey`, `IndexInfo`: Schema metadata dataclasses
 - `QueryResult`: Execution results with timing, row counts, error handling
 - `QueryHistory`: Historical query tracking (planned feature)
+
+**Settings Layer** (`settings.py`)
+- `Settings`: Manages persistent user preferences in `~/.textualite/settings.json`
+- Currently stores theme preference (dark/light)
+- Automatically saves when theme changes (via `watch_theme()` reactive watcher)
+- Loads saved preferences on app startup
+- Generic get/set interface for future settings expansion
 
 ### Key Architectural Patterns
 
@@ -115,11 +139,29 @@ Textualite follows a layered architecture with clear separation of concerns:
   - `PRAGMA index_list(table_name)` for indexes
 - Results are converted to dataclass models for type safety
 
-**Configuration**
+**Configuration & Settings**
 - All constants centralized in `config.py`
 - Includes: page sizes, timeouts, keyboard shortcuts, UI dimensions, SQL keywords
-- Settings use Python's `Final` type for immutability
+- Constants use Python's `Final` type for immutability
 - User preferences (theme, etc.) stored in `~/.textualite/settings.json` via `settings.py`
+
+**Keyboard Shortcuts**
+- **Alt+letter combinations** for main actions (to avoid macOS Terminal conflicts)
+  - Alt+O: Open database
+  - Alt+C: Close database
+  - Alt+T: Toggle theme
+  - Alt+E: Export results
+  - Alt+S: Show schema
+  - Alt+Q: Quit
+- **Panel navigation** in MainScreen:
+  - Tab: Cycle to next panel (Sidebar → Query → Results)
+  - Shift+Tab: Cycle to previous panel
+  - Alt+1: Jump to sidebar
+  - Alt+2: Jump to query editor
+  - Alt+3: Jump to results view
+- **Query execution**: Ctrl+Enter (widget-level binding in QueryEditorWidget)
+- **Command palette**: Ctrl+P (Textual built-in)
+- **Note**: On macOS Terminal, enable "Use Option as Meta key" in Settings → Profiles → Keyboard
 
 ### Database Transaction Handling
 

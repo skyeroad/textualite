@@ -23,10 +23,13 @@ A full-featured SQLite client for the terminal, built with [Textual](https://tex
 - Export query results to CSV and JSON formats
 - Schema visualization with table relationships
 - Foreign key and index information display
-- Query history tracking
-- Dark and light theme toggle
-- Comprehensive keyboard shortcuts
+- Query history tracking (planned)
+- Dark and light theme toggle with persistent preferences
+- Fully keyboard-navigable interface (no mouse required)
+- Panel navigation with Tab cycling and Alt+number shortcuts
+- Comprehensive keyboard shortcuts using Alt+letter combinations
 - File picker for easy database selection
+- Settings persistence in `~/.textualite/settings.json`
 
 ## Installation
 
@@ -40,20 +43,27 @@ A full-featured SQLite client for the terminal, built with [Textual](https://tex
 # Clone or navigate to the project directory
 cd textualite
 
+# Create and activate virtual environment (recommended)
+python3 -m venv venv
+source venv/bin/activate
+
 # Install the package in development mode
 pip install -e .
-
-# Or install just the requirements
-pip install -r requirements.txt
 ```
 
 ### Optional: SQL Syntax Highlighting
 
-For SQL syntax highlighting in the query editor, install the optional dependencies:
+For SQL syntax highlighting in the query editor, install Textual with syntax support:
 
 ```bash
-pip install -e ".[syntax]"
+# Activate virtual environment if not already active
+source venv/bin/activate
+
+# Install syntax highlighting dependencies
+pip install 'textual[syntax]'
 ```
+
+This includes tree-sitter-sql and other language parsers for beautiful SQL syntax highlighting.
 
 ## Usage
 
@@ -93,18 +103,47 @@ textualite --theme light
 
 ## Keyboard Shortcuts
 
+### Main Actions
+
 | Shortcut | Action |
 |----------|--------|
-| `Ctrl+O` | Open database file |
-| `Ctrl+W` | Close database |
-| `Ctrl+T` | Toggle dark/light theme |
-| `Ctrl+Enter` | Execute SQL query |
-| `Ctrl+E` | Export query results |
-| `Ctrl+H` | Show query history (planned) |
-| `Ctrl+S` | Show schema visualization |
-| `Ctrl+Q` | Quit application |
+| `Alt+O` | Open database file |
+| `Alt+C` | Close database |
+| `Alt+T` | Toggle dark/light theme |
+| `Alt+E` | Export query results |
+| `Alt+S` | Show schema visualization |
+| `Alt+Q` | Quit application |
 | `F1` | Show help screen |
+| `Ctrl+Enter` | Execute SQL query |
+| `Ctrl+P` | Open command palette |
 | `Escape` | Cancel/Close dialog |
+
+### Panel Navigation
+
+| Shortcut | Action |
+|----------|--------|
+| `Tab` | Cycle to next panel (Sidebar → Query → Results) |
+| `Shift+Tab` | Cycle to previous panel |
+| `Alt+1` | Jump to sidebar (table list) |
+| `Alt+2` | Jump to query editor |
+| `Alt+3` | Jump to results view |
+
+**Note for macOS Users:** The `Alt` key is the `Option` key on Mac. You must enable "Use Option as Meta key" in Terminal → Settings → Profiles → Keyboard for Alt shortcuts to work.
+
+### macOS Terminal Setup
+
+To enable keyboard shortcuts on macOS Terminal:
+
+1. Open **Terminal** application
+2. Go to **Terminal → Settings** (or press `Cmd+,`)
+3. Click on the **Profiles** tab
+4. Select your active profile (usually "Basic" or "Default")
+5. Click the **Keyboard** tab
+6. Check the box: **"Use Option as Meta key"**
+7. Close the Settings window
+8. **Restart your terminal** for changes to take effect
+
+Alternatively, use [iTerm2](https://iterm2.com/) which has better keyboard handling by default.
 
 ## User Interface
 
@@ -177,6 +216,7 @@ textualite/
 │   ├── __main__.py          # Entry point
 │   ├── app.py               # Main application class
 │   ├── config.py            # Configuration constants
+│   ├── settings.py          # User preferences persistence
 │   ├── models/              # Data models
 │   │   ├── database.py      # Table, Column, ForeignKey models
 │   │   └── query_history.py # Query history model
@@ -239,9 +279,12 @@ The project follows PEP 8 guidelines with type hints throughout.
 ### Architecture
 - Reactive attributes for state management
 - Message passing for component communication
-- Modular widget design
+- Modular widget design with focus management
+- Panel navigation system with Tab cycling and direct shortcuts
 - Textual's built-in DataTable and TextArea widgets
 - Context manager pattern for database connections
+- Settings persistence with reactive theme watching
+- Alt+letter keyboard shortcuts (macOS Terminal compatible)
 
 ### Performance Considerations
 - Lazy loading of table metadata
