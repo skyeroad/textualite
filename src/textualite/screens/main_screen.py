@@ -3,7 +3,9 @@
 from pathlib import Path
 from textual import on
 from textual.app import ComposeResult
+from textual.binding import Binding
 from textual.containers import Horizontal, Vertical, Container
+from textual.reactive import reactive
 from textual.screen import Screen
 from textual.widgets import Header, Footer
 
@@ -21,6 +23,22 @@ from textualite.config import MSG_NO_DATABASE
 
 class MainScreen(Screen):
     """Main application screen with query interface."""
+
+    BINDINGS = [
+        Binding("tab", "focus_next_panel", "Next Panel", priority=True),
+        Binding("shift+tab", "focus_previous_panel", "Previous Panel", priority=True),
+        Binding("alt+1", "focus_panel_1", "Sidebar", show=False),
+        Binding("alt+2", "focus_panel_2", "Query Editor", show=False),
+        Binding("alt+3", "focus_panel_3", "Results", show=False),
+    ]
+
+    PANELS = [
+        {"id": "table-list", "name": "Sidebar"},
+        {"id": "query-editor", "name": "Query Editor"},
+        {"id": "results-view", "name": "Results"},
+    ]
+
+    current_panel_index: reactive[int] = reactive(0)
 
     DEFAULT_CSS = """
     MainScreen {
@@ -284,3 +302,60 @@ class MainScreen(Screen):
     def refresh_tables(self) -> None:
         """Refresh the table list."""
         self._load_tables()
+
+    def _focus_panel(self, index: int) -> None:
+        """Focus a specific panel by index.
+
+        Args:
+            index: Panel index (0-2)
+        """
+        if 0 <= index < len(self.PANELS):
+            self.current_panel_index = index
+            panel_config = self.PANELS[index]
+            panel_id = panel_config["id"]
+
+            try:
+                widget = self.query_one(f"#{panel_id}")
+
+                # Call panel-specific focus method
+                if panel_id == "table-list":
+                    if hasattr(widget, 'focus_panel'):
+                        widget.focus_panel()
+                    else:
+                        widget.focus()
+                elif panel_id == "query-editor":
+                    if hasattr(widget, 'focus_editor'):
+                        widget.focus_editor()
+                    else:
+                        widget.focus()
+                elif panel_id == "results-view":
+                    if hasattr(widget, 'focus_panel'):
+                        widget.focus_panel()
+                    else:
+                        widget.focus()
+
+            except Exception as e:
+                # Panel widget not found or not focusable
+                self.app.log.warning(f"Could not focus panel {panel_id}: {e}")
+
+    def action_focus_next_panel(self) -> None:
+        """Focus the next panel in sequence."""
+        next_index = (self.current_panel_index + 1) % len(self.PANELS)
+        self._focus_panel(next_index)
+
+    def action_focus_previous_panel(self) -> None:
+        """Focus the previous panel in sequence."""
+        prev_index = (self.current_panel_index - 1) % len(self.PANELS)
+        self._focus_panel(prev_index)
+
+    def action_focus_panel_1(self) -> None:
+        """Focus sidebar panel."""
+        self._focus_panel(0)
+
+    def action_focus_panel_2(self) -> None:
+        """Focus query editor panel."""
+        self._focus_panel(1)
+
+    def action_focus_panel_3(self) -> None:
+        """Focus results panel."""
+        self._focus_panel(2)

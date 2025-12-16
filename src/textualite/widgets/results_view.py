@@ -288,3 +288,8 @@ class ResultsViewWidget(Container):
 
         if self._page_info:
             self._page_info.update(message)
+
+    def focus_panel(self) -> None:
+        """Focus the primary widget in this panel (the data table)."""
+        if self._data_table:
+            self._data_table.focus()

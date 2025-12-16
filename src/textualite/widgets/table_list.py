@@ -171,3 +171,8 @@ class TableListWidget(VerticalScroll):
     def refresh_tables(self) -> None:
         """Force a refresh of the table list."""
         self.refresh(recompose=True)
+
+    def focus_panel(self) -> None:
+        """Focus the primary widget in this panel (the tree)."""
+        if self._tree:
+            self._tree.focus()

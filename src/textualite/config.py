@@ -71,14 +71,19 @@ MSG_EXPORT_ERROR: Final[str] = "Export failed"
 
 # Help text
 KEYBOARD_SHORTCUTS: Final[dict[str, str]] = {
-    "Ctrl+O": "Open database file",
-    "Ctrl+W": "Close database",
-    "Ctrl+T": "Toggle dark/light theme",
-    "Ctrl+Enter": "Execute query",
-    "Ctrl+E": "Export results",
-    "Ctrl+H": "Show query history",
-    "Ctrl+S": "Show schema",
-    "Ctrl+Q": "Quit application",
+    "Alt+O": "Open database file",
+    "Alt+C": "Close database",
+    "Alt+T": "Toggle dark/light theme",
+    "Alt+E": "Export results",
+    "Alt+S": "Show schema",
+    "Alt+H": "Show query history",
+    "Alt+Q": "Quit application",
     "F1": "Show help",
+    "Ctrl+Enter": "Execute query",
+    "Tab": "Next panel",
+    "Shift+Tab": "Previous panel",
+    "Alt+1": "Focus sidebar",
+    "Alt+2": "Focus query editor",
+    "Alt+3": "Focus results",
     "Escape": "Cancel/Close dialog",
 }

@@ -19,12 +19,12 @@ class TextualiteSQLiteApp(App):
     CSS_PATH = "themes/custom.tcss"
 
     BINDINGS = [
-        Binding("ctrl+o", "open_database", "Open Database", priority=True),
-        Binding("ctrl+w", "close_database", "Close Database"),
-        Binding("ctrl+t", "toggle_dark", "Toggle Theme"),
-        Binding("ctrl+e", "export_results", "Export Results"),
-        Binding("ctrl+s", "show_schema", "Show Schema"),
-        Binding("ctrl+q", "quit", "Quit", priority=True),
+        Binding("alt+o", "open_database", "Open Database", priority=True),
+        Binding("alt+c", "close_database", "Close Database"),
+        Binding("alt+t", "toggle_dark", "Toggle Theme"),
+        Binding("alt+e", "export_results", "Export Results"),
+        Binding("alt+s", "show_schema", "Show Schema"),
+        Binding("alt+q", "quit", "Quit", priority=True),
         Binding("f1", "show_help", "Help"),
     ]
 
