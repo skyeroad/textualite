@@ -11,6 +11,7 @@ from textualite.screens.schema_screen import SchemaScreen
 from textualite.widgets.file_picker import FilePickerDialog
 from textualite.widgets.dialogs import ErrorDialog
 from textualite.config import APP_NAME, APP_VERSION, THEME_DARK, THEME_LIGHT
+from textualite.settings import Settings
 
 
 class TextualiteSQLiteApp(App):
@@ -34,14 +35,23 @@ class TextualiteSQLiteApp(App):
     current_database: reactive[Path | None] = reactive(None)
     connection: DatabaseConnection | None = None
 
-    def __init__(self, database_path: Path | str | None = None, **kwargs) -> None:
+    def __init__(self, database_path: Path | str | None = None, theme: str | None = None, **kwargs) -> None:
         """Initialize the application.
 
         Args:
             database_path: Optional path to database file to open on startup
+            theme: Optional theme to use (overrides saved preference)
         """
         super().__init__(**kwargs)
         self.initial_database = Path(database_path) if database_path else None
+        self.settings = Settings()
+
+        # Set theme: CLI argument > saved preference > default
+        if theme:
+            self.theme = theme
+            self.settings.set_theme(theme)
+        else:
+            self.theme = self.settings.get_theme()
 
     def on_mount(self) -> None:
         """Handle application mount event."""
@@ -51,6 +61,17 @@ class TextualiteSQLiteApp(App):
         # Open initial database if provided
         if self.initial_database and self.initial_database.exists():
             self._open_database(self.initial_database)
+
+    def watch_theme(self, theme: str) -> None:
+        """Watch for theme changes and save preference.
+
+        Args:
+            theme: New theme name
+        """
+        # Save theme preference whenever it changes
+        # This catches changes from command palette, action_toggle_dark, etc.
+        if hasattr(self, 'settings'):
+            self.settings.set_theme(theme)
 
     async def action_open_database(self) -> None:
         """Open database file picker."""

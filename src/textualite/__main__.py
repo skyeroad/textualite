@@ -32,8 +32,8 @@ def main() -> None:
     parser.add_argument(
         "--theme",
         choices=["dark", "light"],
-        default="dark",
-        help="Color theme (default: dark)"
+        default=None,
+        help="Color theme (default: saved preference or dark)"
     )
 
     args = parser.parse_args()
@@ -49,13 +49,12 @@ def main() -> None:
             sys.exit(1)
 
     # Create and run application
-    app = TextualiteSQLiteApp(database_path=args.database)
+    # Convert theme argument to full theme name
+    theme = None
+    if args.theme:
+        theme = "textual-light" if args.theme == "light" else "textual-dark"
 
-    # Set initial theme
-    if args.theme == "light":
-        app.theme = "textual-light"
-    else:
-        app.theme = "textual-dark"
+    app = TextualiteSQLiteApp(database_path=args.database, theme=theme)
 
     # Run the app
     app.run()

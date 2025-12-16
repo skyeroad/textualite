@@ -119,6 +119,7 @@ Textualite follows a layered architecture with clear separation of concerns:
 - All constants centralized in `config.py`
 - Includes: page sizes, timeouts, keyboard shortcuts, UI dimensions, SQL keywords
 - Settings use Python's `Final` type for immutability
+- User preferences (theme, etc.) stored in `~/.textualite/settings.json` via `settings.py`
 
 ### Database Transaction Handling
 
@@ -189,6 +190,7 @@ src/textualite/
 ├── app.py                    # Main Textual app with global actions
 ├── __main__.py               # CLI entry point
 ├── config.py                 # Centralized configuration
+├── settings.py               # User preferences persistence
 ├── models/
 │   ├── database.py           # TableInfo, ColumnInfo, ForeignKey, IndexInfo
 │   └── query_history.py      # Query history model (future)
