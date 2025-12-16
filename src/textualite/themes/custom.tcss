@@ -1,0 +1,179 @@
+/* Custom CSS for Textualite SQLite Client */
+
+/* Global styles */
+Screen {
+    background: $surface;
+}
+
+/* Header customization */
+Header {
+    background: $primary;
+    color: $text;
+    text-style: bold;
+}
+
+/* Footer customization */
+Footer {
+    background: $panel;
+}
+
+Footer .footer--key {
+    background: $primary;
+    color: $text;
+}
+
+/* Container styles */
+Container {
+    background: $surface;
+}
+
+/* Button styles */
+Button {
+    min-width: 12;
+}
+
+Button:hover {
+    border: tall $accent;
+}
+
+/* DataTable styles */
+DataTable {
+    background: $surface;
+    color: $text;
+}
+
+DataTable > .datatable--header {
+    background: $primary;
+    color: $text;
+    text-style: bold;
+}
+
+DataTable > .datatable--cursor {
+    background: $accent;
+    color: $text;
+}
+
+DataTable:focus > .datatable--cursor {
+    background: $accent-lighten-2;
+}
+
+/* TextArea styles */
+TextArea {
+    border: solid $primary-lighten-1;
+}
+
+TextArea:focus {
+    border: solid $accent;
+}
+
+/* Tree styles */
+Tree {
+    background: $surface;
+}
+
+Tree:focus > .tree--cursor {
+    background: $accent;
+    color: $text;
+}
+
+Tree > .tree--guides {
+    color: $primary-darken-1;
+}
+
+/* Input styles */
+Input {
+    border: solid $primary-lighten-1;
+}
+
+Input:focus {
+    border: solid $accent;
+}
+
+/* Select styles */
+Select {
+    border: solid $primary-lighten-1;
+}
+
+Select:focus {
+    border: solid $accent;
+}
+
+/* Static text styles */
+Static {
+    color: $text;
+}
+
+/* Scrollbar styles */
+ScrollBar {
+    color: $primary;
+    background: $surface;
+}
+
+ScrollBar:hover {
+    color: $accent;
+}
+
+/* Modal/Dialog overlay */
+ModalScreen {
+    background: $surface 50%;
+}
+
+/* Custom widget styles */
+.empty-state {
+    text-align: center;
+    color: $text-muted;
+    text-style: italic;
+}
+
+.error-message {
+    color: $error;
+}
+
+.success-message {
+    color: $success;
+}
+
+.warning-message {
+    color: $warning;
+}
+
+/* Pagination styles */
+.pagination-bar {
+    border-top: solid $primary;
+    background: $panel;
+}
+
+.page-info {
+    color: $text;
+}
+
+/* Schema viewer styles */
+.schema-section {
+    border: solid $primary-lighten-1;
+    padding: 1;
+    margin: 1 0;
+}
+
+.section-title {
+    background: $primary;
+    color: $text;
+    text-style: bold;
+}
+
+/* Notification styles */
+Toast {
+    background: $panel;
+    border: thick $primary;
+}
+
+Toast.-information {
+    border: thick $primary;
+}
+
+Toast.-warning {
+    border: thick $warning;
+}
+
+Toast.-error {
+    border: thick $error;
+}
